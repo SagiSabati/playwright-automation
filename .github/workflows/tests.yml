@@ -1,0 +1,30 @@
+name: Tests
+
+on:
+  push:                     # every time you push code
+  pull_request:             # every time someone proposes a change
+  workflow_dispatch:        # plus a "Run workflow" button on GitHub
+
+jobs:
+  test:
+    runs-on: ubuntu-latest  # a fresh Linux machine from GitHub
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4          # download your code
+      - uses: actions/setup-python@v5      # install Python
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          playwright install --with-deps chromium
+      - name: Run tests
+        run: pytest
+      - name: Upload report
+        if: always()                       # upload even when tests fail
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: |
+            reports/
+            test-results/
